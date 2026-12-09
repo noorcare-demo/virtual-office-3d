@@ -6,7 +6,7 @@ import {
 import { mountOffice, updateOffice, unmountOffice, zoomBy, resetCamera, focusAt } from './office3d.js';
 import {
   renderPeople, renderLeads, renderSettings, renderPortal,
-  personForm, taskForm, deptForm, leadForm,
+  personForm, taskForm, deptForm, leadForm, accountForm,
 } from './views.js';
 
 /* ---------------- boot ---------------- */
@@ -409,6 +409,11 @@ function openPerson(id) {
         ? `<div class="row" style="margin-top:16px">
             <button class="btn primary sm" data-action="new-task" data-owner="${p.id}">أسند مهمة</button>
             <button class="btn sm" data-action="edit-person" data-id="${p.id}">تعديل البيانات</button>
+            ${
+              p.has_account
+                ? '<span class="pill">عليه حساب دخول</span>'
+                : `<button class="btn sm" data-action="create-account" data-id="${p.id}">إنشاء حساب دخول</button>`
+            }
             <select data-action="set-avail" data-id="${p.id}" style="width:auto">
               ${Object.entries(AVAIL)
                 .map(([k, v]) => `<option value="${k}" ${p.availability === k ? 'selected' : ''}>${v}</option>`)
@@ -583,6 +588,10 @@ document.addEventListener('click', async (evt) => {
       deptForm(null);
     } else if (action === 'edit-dept') {
       deptForm(byId(state.data.departments, id));
+    } else if (action === 'create-account') {
+      accountForm(byId(state.data.people, id));
+    } else if (action === 'save-account') {
+      await saveAccount(id);
     } else if (action === 'new-lead') {
       leadForm(null);
     } else if (action === 'set-status') {
@@ -750,8 +759,17 @@ async function saveLead(id) {
   await refresh();
 }
 
-async function saveSettings() {
-  const goals = $$('.goal-input').map((i) => i.value.trim()).filter(Boolean);
+async function saveAccount(id) {
+  const email = $('#ac-email').value.trim();
+  const password = $('#ac-password').value;
+  if (!email) return toast('اكتب البريد الإلكتروني', true);
+  await api(`/people/${id}/account`, 'POST', { email, password });
+  closeModal();
+  toast('اتعمل حساب الدخول للعضو');
+  await refresh();
+}
+
+async function saveSettings() {  const goals = $$('.goal-input').map((i) => i.value.trim()).filter(Boolean);
   await api('/settings', 'PATCH', {
     company: $('#sf-company').value.trim(),
     sector: $('#sf-sector').value.trim(),

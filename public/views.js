@@ -195,13 +195,15 @@ export function renderSettings() {
             <tr><td>العميل</td><td>مشروعه ومخرجاته المكتملة فقط</td><td>لا شيء (عرض فقط)</td></tr>
           </tbody>
         </table>
-        <h4 style="margin-top:14px">حسابات الدخول التجريبية</h4>
-        <div class="muted small" style="line-height:1.9">
-          المالك: owner@office.local / owner1234<br />
-          عضو فريق: member@office.local / member1234<br />
-          عميل: client@office.local / client1234
-        </div>
-        <p class="muted small" style="margin-top:10px">الصلاحيات متطبّقة على السيرفر، مش مخفية في الشاشة بس.</p>
+        <h4 style="margin-top:14px">حسابات الدخول</h4>
+        <table><tbody>${(state.data.accounts || [])
+          .map(
+            (a) => `<tr><td>${esc(a.name)}</td><td class="muted small">${esc(a.email)}</td>
+              <td><span class="pill">${a.role === 'owner' ? 'مالك' : a.role === 'member' ? 'فريق' : 'عميل'}</span></td></tr>`
+          )
+          .join('')}</tbody></table>
+        <p class="muted small" style="margin-top:8px">باسوردات الحسابات التجريبية: owner1234 / member1234 / client1234. أي عضو جديد تقدر تعمله حساب من بطاقته.</p>
+        <p class="muted small" style="margin-top:6px">الصلاحيات متطبّقة على السيرفر، مش مخفية في الشاشة بس.</p>
       </div>
     </div>
 
@@ -448,6 +450,21 @@ export function leadForm(lead) {
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn primary" data-action="save-lead" data-id="${lead ? lead.id : ''}">حفظ</button>
+      <button class="btn" data-action="close-modal">إلغاء</button>
+    </div>`);
+}
+
+export function accountForm(person) {
+  openModal(`
+    <div class="spread"><h2 style="margin:0">حساب دخول لـ ${esc(person.name)}</h2>
+      <button class="btn sm ghost" data-action="close-modal">✕</button></div>
+    <p class="muted small">الحساب ده بيدخل كعضو فريق: يشوف مهامه ومهام قسمه بس.</p>
+    <div class="form-grid" style="margin-top:12px">
+      <label class="full">البريد الإلكتروني<input id="ac-email" type="email" placeholder="name@company.com" /></label>
+      <label class="full">كلمة المرور (8 حروف على الأقل)<input id="ac-password" type="text" /></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" data-action="save-account" data-id="${person.id}">إنشاء الحساب</button>
       <button class="btn" data-action="close-modal">إلغاء</button>
     </div>`);
 }

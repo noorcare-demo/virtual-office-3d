@@ -2,7 +2,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
-const { pool, q, initDb, verifyPassword, resetDemo } = require('./db');
+const { pool, q, initDb, verifyPassword, hashPassword, resetDemo } = require('./db');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -102,13 +102,18 @@ app.get('/api/bootstrap', requireUser, async (req, res, next) => {
     const settings = (await q('SELECT * FROM settings WHERE id = 1')).rows[0];
     const departments = (await q('SELECT * FROM departments ORDER BY sort, id')).rows;
     const people = (
-      await q(`SELECT p.*, COALESCE(json_agg(pr.dept_id) FILTER (WHERE pr.dept_id IS NOT NULL), '[]') AS role_ids
+      await q(`SELECT p.*, COALESCE(json_agg(pr.dept_id) FILTER (WHERE pr.dept_id IS NOT NULL), '[]') AS role_ids,
+                      EXISTS (SELECT 1 FROM users u WHERE u.person_id = p.id) AS has_account
                  FROM people p LEFT JOIN person_roles pr ON pr.person_id = p.id
                 GROUP BY p.id ORDER BY p.id`)
     ).rows;
     const projects = (await q('SELECT * FROM projects ORDER BY id')).rows;
     const clients = (await q('SELECT * FROM clients ORDER BY id')).rows;
     const integrations = (await q('SELECT * FROM integrations ORDER BY key')).rows;
+    const accounts =
+      u.role === 'owner'
+        ? (await q('SELECT id, name, email, role, person_id, client_id FROM users ORDER BY id')).rows
+        : [];
     const tasks = (
       await q(`SELECT t.*, p.name AS project_name, p.client_id AS client_id, c.name AS client_name,
                       d.name AS dept_name, d.color AS dept_color, o.name AS owner_name, o.kind AS owner_kind,
@@ -184,6 +189,7 @@ app.get('/api/bootstrap', requireUser, async (req, res, next) => {
       handoffs: handoffs.filter((h) => visibleIds.has(h.task_id)),
       logs: logs.filter((l) => visibleIds.has(l.task_id)),
       leads,
+      accounts,
       myDeptIds: myDepts,
       demoCounts: {
         tasks: tasks.filter((t) => t.is_demo).length,
@@ -364,6 +370,27 @@ app.patch('/api/people/:id', requireOwner, async (req, res, next) => {
     }
     const { rows } = await q('SELECT * FROM people WHERE id = $1', [req.params.id]);
     res.json({ person: rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post('/api/people/:id/account', requireOwner, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    if (!email || !email.includes('@')) return res.status(400).json({ error: 'اكتب بريد إلكتروني صحيح' });
+    if (password.length < 8) return res.status(400).json({ error: 'كلمة المرور 8 حروف على الأقل' });
+    const person = (await q('SELECT * FROM people WHERE id = $1', [req.params.id])).rows[0];
+    if (!person) return res.status(404).json({ error: 'العضو مش موجود' });
+    const exists = await q('SELECT 1 FROM users WHERE lower(email) = $1', [email]);
+    if (exists.rows.length) return res.status(409).json({ error: 'البريد ده مستخدم بالفعل' });
+    const { rows } = await q(
+      `INSERT INTO users (name, email, role, person_id, client_id, pass_hash, is_demo)
+       VALUES ($1,$2,'member',$3,NULL,$4,false) RETURNING id, name, email, role, person_id`,
+      [person.name, email, person.id, hashPassword(password)]
+    );
+    res.json({ account: rows[0] });
   } catch (err) {
     next(err);
   }
