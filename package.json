@@ -1,0 +1,17 @@
+{
+  "name": "virtual-office-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D virtual office: rooms, team avatars, tasks, handoffs and roles.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  }
+}

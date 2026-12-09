@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>المقر الافتراضي — إدارة الفريق والمهام</title>
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f6f4f'/><path d='M8 22V12l8-5 8 5v10' stroke='%23f5d98a' stroke-width='2' fill='none'/></svg>" />
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<div id="login" class="login hidden">
+  <div class="login-card">
+    <div class="brand-mark">م</div>
+    <h1 id="login-company">المقر الافتراضي</h1>
+    <p class="muted">ادخل المكتب، شوف الفريق، وأدر الشغل من مكان واحد.</p>
+    <form id="login-form" autocomplete="on">
+      <label>البريد الإلكتروني
+        <input type="email" name="email" id="login-email" required />
+      </label>
+      <label>كلمة المرور
+        <input type="password" name="password" id="login-password" required />
+      </label>
+      <button class="btn primary block" type="submit">دخول</button>
+      <div id="login-error" class="error hidden"></div>
+    </form>
+    <div class="demo-accounts">
+      <div class="muted small">حسابات تجريبية للتجربة:</div>
+      <button class="chip-btn" data-demo="owner@office.local|owner1234">المالك</button>
+      <button class="chip-btn" data-demo="member@office.local|member1234">عضو فريق</button>
+      <button class="chip-btn" data-demo="client@office.local|client1234">عميل</button>
+    </div>
+  </div>
+</div>
+
+<!-- الهيكل -->
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark small">م</div>
+      <div>
+        <div class="brand-name" id="company-name">—</div>
+        <div class="brand-sub" id="company-sub">—</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="user-chip" id="user-chip"></div>
+  </header>
+
+  <main id="main">
+    <section class="view" id="view-office">
+      <div class="office-wrap">
+        <div class="office-canvas" id="office-canvas">
+          <canvas id="scene"></canvas>
+          <div class="office-hint" id="office-hint">اسحب للدوران · عجلة الماوس للتقريب · اضغط على شخص أو قسم</div>
+          <div class="office-tools">
+            <button class="tool" id="btn-reset-cam" title="إعادة ضبط الكاميرا">⟲</button>
+            <button class="tool" id="btn-zoom-in" title="تقريب">＋</button>
+            <button class="tool" id="btn-zoom-out" title="تبعيد">－</button>
+            <button class="tool" id="btn-toggle-mode" title="تبديل العرض">2D</button>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <aside class="office-side">
+          <h3>التنقل السريع</h3>
+          <div id="quick-nav" class="quick-nav"></div>
+          <h3>اليوم</h3>
+          <div id="office-today" class="office-today"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-map">
+      <div class="map-wrap">
+        <div class="map-canvas" id="map-canvas"></div>
+        <aside class="office-side">
+          <h3>الأقسام</h3>
+          <div id="map-list" class="quick-nav"></div>
+          <p class="muted small" id="map-note"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-today"></section>
+    <section class="view hidden" id="view-tasks"></section>
+    <section class="view hidden" id="view-people"></section>
+    <section class="view hidden" id="view-leads"></section>
+    <section class="view hidden" id="view-settings"></section>
+    <section class="view hidden" id="view-portal"></section>
+  </main>
+</div>
+
+<aside id="drawer" class="drawer hidden"></aside>
+<div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js" } }
+</script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
