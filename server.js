@@ -151,6 +151,24 @@ app.get('/api/bootstrap', requireUser, async (req, res, next) => {
     if (u.role === 'client' && !settings.enable_portal) {
       return res.status(403).json({ error: 'بوابة العميل غير مفعّلة' });
     }
+    if (u.role === 'client') {
+      // العميل يشوف مشروعه ومخرجاته فقط: مفيش بيانات فريق أو أقسام أو تكاملات
+      return res.json({
+        user: u,
+        settings: { company: settings.company, sector: settings.sector, primary_color: settings.primary_color, accent_color: settings.accent_color, enable_sales: false, enable_portal: settings.enable_portal, goals: settings.goals, lang: settings.lang, audience: settings.audience, layout: settings.layout },
+        departments: [],
+        people: [],
+        projects: projects.filter((p) => p.client_id === u.client_id),
+        clients: [],
+        integrations: [],
+        tasks: visibleTasks,
+        handoffs: [],
+        logs: [],
+        leads: [],
+        myDeptIds: [],
+        demoCounts: { tasks: 0, people: 0, departments: 0 },
+      });
+    }
     if (u.role !== 'owner' && !settings.enable_sales) leads = [];
 
     res.json({
